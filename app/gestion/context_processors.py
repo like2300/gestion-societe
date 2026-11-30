@@ -84,11 +84,16 @@ def notifications(request):
 
 
 def mdp_initial(request):
-    """Indique si l'utilisateur doit définir son mot de passe (première connexion)."""
+    """Indique si l'utilisateur doit définir son mot de passe (première connexion).
+
+    Une connexion Google ne demande jamais ce changement : l'accès est validé
+    par le code à 6 chiffres envoyé par e-mail.
+    """
     user = getattr(request, "user", None)
     if user is None or not user.is_authenticated:
         return {}
-    doit = bool(getattr(user, "doit_changer_mdp", False))
+    par_google = bool(getattr(request, "session", {}).get("connexion_par_google"))
+    doit = bool(getattr(user, "doit_changer_mdp", False)) and not par_google
     contexte = {"doit_changer_mdp": doit}
     if doit:
         from . import services
