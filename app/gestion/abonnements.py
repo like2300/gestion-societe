@@ -2,12 +2,12 @@
 
 Cycle de vie d'un ``AbonnementSociete`` :
 
-- ``demarrer``  : à la création de la société. Toute demande reste EN_ATTENTE ;
-                  l'équipe active l'abonnement depuis le back-office (action manuelle).
-                  Pour une offre gratuite, un lien d'activation est envoyé aux
-                  administrateurs et au créateur de la société.
-- ``activer``   : action manuelle dans le back-office uniquement
-                  → ACTIF pour la durée du forfait (prolonge si déjà actif).
+- ``demarrer``  : à la création de la société. Toute demande reste EN_ATTENTE.
+                  Pour une offre gratuite, le créateur reçoit un lien d'activation.
+                  L'équipe peut aussi activer l'abonnement depuis le back-office.
+- ``activer``   : active l'abonnement pour la durée du forfait. Le créateur
+                  utilise son lien e-mail pour une offre gratuite. L'équipe
+                  peut aussi activer depuis le back-office.
 - ``suspendre`` / ``prolonger`` : actions du back-office.
 - ``courant``   : dernier abonnement de la société ; passe à EXPIRE une fois la date dépassée.
 """
@@ -20,7 +20,7 @@ from django.db.models import Q
 from django.urls import reverse
 from django.utils import timezone
 
-from .models import AbonnementSociete, Forfait, ModePaiement, PaiementAbonnement, UserAdmin
+from .models import AbonnementSociete, Forfait, ModePaiement, PaiementAbonnement
 
 SEL_LIEN_ACTIVATION = "activation-societe"
 DUREE_LIEN_ACTIVATION = 3600  # secondes
@@ -98,38 +98,23 @@ def lien_activation(abonnement, admin_pk, request=None, createur=False):
 
 
 def notifier_activation_gratuite(abonnement, request=None):
-    """Envoie le lien d'activation aux administrateurs et au créateur."""
-    admins = UserAdmin.objects.filter(is_superuser=True, is_active=True).exclude(email="")
-    for admin in admins:
-        _envoyer(
-            f"Offre gratuite à activer — {abonnement.societe.nom}",
-            "activation_demande",
-            {
-                "societe": abonnement.societe,
-                "abonnement": abonnement,
-                "forfait": abonnement.forfait,
-                "createur": abonnement.societe.createur,
-                "admin": admin,
-                "lien": lien_activation(abonnement, admin.pk, request),
-                "minutes": DUREE_LIEN_ACTIVATION // 60,
-            },
-            admin.email,
-        )
+    """Envoie le lien d'activation au demandeur de l'offre gratuite."""
     createur = abonnement.societe.createur
-    if createur and createur.email:
-        _envoyer(
-            f"Activez votre offre gratuite — {abonnement.societe.nom}",
-            "activation_createur",
-            {
-                "societe": abonnement.societe,
-                "abonnement": abonnement,
-                "forfait": abonnement.forfait,
-                "createur": createur,
-                "lien": lien_activation(abonnement, createur.pk, request, createur=True),
-                "minutes": DUREE_LIEN_ACTIVATION // 60,
-            },
-            createur.email,
-        )
+    if not createur or not createur.email:
+        return False
+    return _envoyer(
+        f"Activez votre offre gratuite — {abonnement.societe.nom}",
+        "activation_createur",
+        {
+            "societe": abonnement.societe,
+            "abonnement": abonnement,
+            "forfait": abonnement.forfait,
+            "createur": createur,
+            "lien": lien_activation(abonnement, createur.pk, request, createur=True),
+            "minutes": DUREE_LIEN_ACTIVATION // 60,
+        },
+        createur.email,
+    )
 
 
 def _envoyer(sujet, gabarit, contexte, destinataire):
