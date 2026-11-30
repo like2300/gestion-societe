@@ -48,7 +48,14 @@
             <h3>{{ f.nom }}</h3>
             <p class="ab-prix">{{ f.prix_affiche }}{% if f.prix %} <small>/ mois</small>{% endif %}</p>
             <p class="ab-info">{{ f.description|default:"" }}</p>
-            {% if peut_changer %}
+            {% if actif and actif.forfait_id == f.pk %}
+                <span class="ab-etat ACTIF">Offre actuelle</span>
+                {% if not f.prix %}
+                    <a class="btn-primary" href="{% url 'choisir_forfait' f.pk %}">Renvoyer l'e-mail</a>
+                {% endif %}
+            {% elif demande and demande.forfait_id == f.pk and not f.prix %}
+                <a class="btn-primary" href="{% url 'choisir_forfait' f.pk %}">Renvoyer le lien d'activation</a>
+            {% elif peut_changer %}
                 <a class="btn-primary" href="{% url 'choisir_forfait' f.pk %}" onclick="return confirm('Demander le passage au forfait {{ f.nom|escapejs }} ?')">Demander ce forfait</a>
             {% endif %}
         </article>

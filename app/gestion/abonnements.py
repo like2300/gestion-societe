@@ -117,6 +117,27 @@ def notifier_activation_gratuite(abonnement, request=None):
     )
 
 
+def notifier_forfait_actuel(abonnement, request=None):
+    """Renvoye la confirmation d'un forfait gratuit déjà actif."""
+    createur = abonnement.societe.createur
+    if not createur or not createur.email:
+        return False
+    chemin = reverse("gestion:mon_abonnement")
+    app = request.build_absolute_uri(chemin) if request else settings.SITE_URL.rstrip("/") + chemin
+    return _envoyer(
+        f"Votre offre {abonnement.forfait.nom} — {abonnement.societe.nom}",
+        "forfait_actuel",
+        {
+            "societe": abonnement.societe,
+            "abonnement": abonnement,
+            "forfait": abonnement.forfait,
+            "prenom": getattr(createur, "prenom", ""),
+            "app": app,
+        },
+        createur.email,
+    )
+
+
 def _envoyer(sujet, gabarit, contexte, destinataire):
     """E-mail HTML + texte. Le layout commun ajoute les logos et le nom de la société."""
     from . import emails

@@ -1,0 +1,8 @@
+{% extends "emails/base.txt" %}
+{% block contenu %}Bonjour{% if prenom %} {{ prenom }}{% endif %} !
+
+Votre société « {{ societe.nom }} » utilise actuellement l'offre {{ forfait.nom }}.
+Cette offre est active jusqu'au {{ abonnement.date_fin|date:"d/m/Y" }}.
+{% if app %}
+Accédez à votre espace : {{ app }}
+{% endif %}{% endblock %}

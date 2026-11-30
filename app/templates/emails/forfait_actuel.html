@@ -1,0 +1,8 @@
+{% extends "emails/base.html" %}
+{% block contenu %}
+<div style="background:#0f4c81;padding:16px 20px;border-radius:12px;color:#ffffff;font-size:18px;font-weight:700;margin-bottom:20px">Offre active</div>
+<h1 style="margin:0 0 16px;font-size:22px">Bonjour{% if prenom %} {{ prenom }}{% endif %} !</h1>
+<p style="margin:0 0 14px;line-height:1.6">Votre société <b>{{ societe.nom }}</b> utilise actuellement l'offre <b>{{ forfait.nom }}</b>.</p>
+<p style="margin:0 0 14px;line-height:1.6">Cette offre est active jusqu'au <b>{{ abonnement.date_fin|date:"d/m/Y" }}</b>.</p>
+{% if app %}<a href="{{ app }}" style="display:inline-block;background:#0f4c81;color:#ffffff;text-decoration:none;font-weight:700;padding:13px 22px;border-radius:12px">Accéder à mon espace</a>{% endif %}
+{% endblock %}

@@ -113,7 +113,11 @@ def choisir_forfait(request, pk):
         return redirect("abonnement_payer", jeton=en_cours.jeton) if forfait.prix else redirect("gestion:mon_abonnement")
     actif = societe.abonnements.filter(statut="ACTIF").select_related("forfait").first()
     if actif and actif.forfait_id == forfait.pk:
-        messages.info(request, f"Vous êtes déjà sur le forfait {forfait.nom}.")
+        if not forfait.prix:
+            abonnements.notifier_forfait_actuel(actif, request)
+            messages.success(request, "E-mail de confirmation renvoyé.")
+        else:
+            messages.info(request, f"Vous êtes déjà sur le forfait {forfait.nom}.")
         return redirect("gestion:mon_abonnement")
     # Une seule demande à la fois : la précédente est remplacée
     for ancienne in societe.abonnements.filter(statut="EN_ATTENTE"):
