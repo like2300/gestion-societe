@@ -84,7 +84,7 @@ app/
 │   ├── models.py           # 38 modèles (choices, managers, Finance.recalculer())
 │   ├── admin.py            # tout est enregistré dans l'admin Django
 │   └── management/commands/seed_demo.py
-├── instruction/            # documentation du schéma (db.md, db-explication.md)
+├── instruction/            # documentation (db.md, ssh-production.md)
 └── env/, env312/            # environnements virtuels Windows (non versionnés)
 ```
 
