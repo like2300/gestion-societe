@@ -2330,3 +2330,57 @@ html[data-theme="dark"] .bandeau-lecture { color: #fcd34d; background: rgba(245,
 #dash.mode-lecture [data-crud-contract], #dash.mode-lecture [data-pay], #dash.mode-lecture .act.del,
 #dash.mode-lecture .act.edit:not(a), #dash.mode-lecture #bx-nouveau, #dash.mode-lecture .bx-nouveau,
 #dash.mode-lecture form[method="post"]:not([action*="logout"]) button[type="submit"]:not(.u-item) { display: none !important; }
+
+/* =====================================================================
+   Téléphone : saisie lisible, pas de zoom automatique, pas de débordement.
+   iOS Safari agrandit la page quand un champ a une police < 16 px.
+   ===================================================================== */
+@media (max-width: 600px) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="hidden"]):not([type="submit"]):not([type="button"]),
+    select,
+    textarea {
+        font-size: 16px !important;
+        max-width: 100%;
+    }
+
+    #dash .dash-content,
+    #dash .ui-card,
+    #dash .gf,
+    #dash .fgrid,
+    #dash .drawer-body,
+    #dash .ui-grid-4,
+    #dash .ui-grid-main {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    #dash .fgrid,
+    #dash .drawer .fgrid {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+
+    #dash .fgrid .fspan-2 {
+        grid-column: span 1 !important;
+    }
+
+    #dash .gfx .gfx-input,
+    #dash .gf .gf-input,
+    #dash .gf.gf-ms .ms-control {
+        font-size: 16px !important;
+        max-width: 100%;
+    }
+
+    #dash .drawer {
+        width: 100vw !important;
+        right: 0 !important;
+    }
+
+    #dash .drawer-body {
+        padding: 1rem !important;
+    }
+
+    #dash .gf-switch > label {
+        font-size: .88rem !important;
+        line-height: 1.35;
+    }
+}
