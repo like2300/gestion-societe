@@ -1,5 +1,6 @@
+import re
+
 from django.conf import settings
-from django.conf.urls.static import static
 from django.contrib import admin
 from django.contrib.staticfiles import views as staticfiles_views
 from django.urls import include, path, re_path
@@ -28,15 +29,26 @@ urlpatterns = [
     path("gestion/", include("gestion.urls")),
 ]
 
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+# AlwaysData : le service Python ne sert pas /static/ ni /media/ seul.
+# Django cherche les fichiers statiques dans STATIC_ROOT et dans les dossiers
+# static/ des applications.
+MEDIAS_PUBLICS = (
+    "vitrine",             # images de la vitrine chargées dans l'admin
+    "societes/logos",      # logo de la société dans le dashboard
+    "employes/photos",     # photos des employés
+    "profils/photos",      # photos de profil
+    "clients/logos",       # logos des clients
+    "planning",            # images des événements du planning
+)
+CHEMINS_MEDIAS_PUBLICS = "|".join(re.escape(dossier) for dossier in MEDIAS_PUBLICS)
 
-# AlwaysData : le service Python ne sert pas /static/ seul.
-# Django cherche les fichiers dans STATIC_ROOT et dans les dossiers static/ des apps.
-# Les images de la vitrine chargées dans l'admin sont servies uniquement sous
-# /media/vitrine/ ; les autres médias restent privés.
 urlpatterns += [
     re_path(r"^static/(?P<path>.*)$", staticfiles_views.serve, {"insecure": True}),
-    re_path(r"^media/vitrine/(?P<path>.*)$", fichier_statique,
-            {"document_root": settings.MEDIA_ROOT / "vitrine"}),
+    # Seuls les dossiers ci-dessus sont publics. Les documents confidentiels
+    # sont hors de MEDIA_ROOT (PRIVATE_MEDIA_ROOT) et passent par une vue protégée.
+    re_path(
+        rf"^media/(?P<path>(?:{CHEMINS_MEDIAS_PUBLICS})/.*)$",
+        fichier_statique,
+        {"document_root": settings.MEDIA_ROOT},
+    ),
 ]
